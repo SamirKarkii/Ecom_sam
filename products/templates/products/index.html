@@ -1,0 +1,91 @@
+{% extends "products/base.html" %}
+
+{% block content %}
+<div class="hero-section text-center bg-dark text-white py-5">
+    <div class="container">
+        <h1 class="display-3 fw-bold">Welcome to the Hive</h1>
+        <p class="lead">Curated high-performance tech gear for enthusiasts.</p>
+    </div>
+</div>
+
+<div class="container mt-4 text-center">
+    <div class="btn-group shadow-sm" role="group" aria-label="Category filtering">
+        <a href="/" class="btn btn-outline-dark {% if not request.GET.category %}active{% endif %}">All Gear</a>
+        <a href="/?category=Keyboard" class="btn btn-outline-dark {% if request.GET.category == 'Keyboard' %}active{% endif %}">Keyboards</a>
+        <a href="/?category=Mouse" class="btn btn-outline-dark {% if request.GET.category == 'Mouse' %}active{% endif %}">Mice</a>
+        <a href="/?category=Monitor" class="btn btn-outline-dark {% if request.GET.category == 'Monitor' %}active{% endif %}">Monitors</a>
+    </div>
+</div>
+
+<div class="container mt-3">
+    {% if request.GET.q or request.GET.category %}
+        <div class="d-flex justify-content-between align-items-center">
+            <p class="text-muted mb-0">
+                Showing 
+                {% if request.GET.category %}<strong>{{ request.GET.category }}s</strong>{% endif %}
+                {% if request.GET.q %} results for "<strong>{{ request.GET.q }}</strong>"{% endif %}
+                ({{ products|length }} found)
+            </p>
+            <a href="/" class="btn btn-sm btn-link text-decoration-none text-danger">Clear Filters</a>
+        </div>
+        <hr>
+    {% endif %}
+</div>
+
+<div class="container mt-4">
+    <div class="row">
+        {% for product in products %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm border-0 position-relative">
+                    
+                    {% if product.is_featured %}
+                        <span class="position-absolute top-0 start-0 badge rounded-pill bg-warning text-dark m-3 shadow-sm" style="z-index: 10;">
+                            ★ Featured
+                        </span>
+                    {% endif %}
+                    
+                    <a href="{% url 'product_detail' product.pk %}">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 250px; object-fit: contain; padding: 15px;">
+                        {% else %}
+                            <div class="bg-light text-center d-flex align-items-center justify-content-center" style="height: 250px;">
+                                <span class="text-muted">No Image Available</span>
+                            </div>
+                        {% endif %}
+                    </a>
+                    
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-uppercase fw-bold">
+                            <a href="{% url 'product_detail' product.pk %}" class="text-decoration-none text-dark">
+                                {{ product.name }}
+                            </a>
+                        </h5>
+                        
+                        <p><span class="badge bg-secondary mb-2">{{ product.category }}</span></p>
+                        
+                        <p class="card-text text-muted flex-grow-1">{{ product.description|truncatewords:15 }}</p>
+                        <hr>
+                       <div class="d-flex justify-content-between align-items-center">
+    <span class="h5 mb-0 text-dark fw-bold">${{ product.price }}</span>
+    
+ {% if user.is_authenticated %}
+    <div class="btn-group">
+        <a href="{% url 'cart:add_to_cart' product.id %}" class="btn btn-sm btn-outline-dark">Add to Cart</a>
+        <button class="btn btn-sm btn-dark">Buy Now</button>
+    </div>
+{% else %}
+  <a href="{% url 'account_login' %}?next={{ request.path }}" class="btn btn-sm btn-warning fw-bold">Login to Buy</a>
+{% endif %}
+</div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <h4 class="text-muted">No items found in this section of the Hive.</h4>
+                <a href="/" class="btn btn-primary mt-3">View All Products</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

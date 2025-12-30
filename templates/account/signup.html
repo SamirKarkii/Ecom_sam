@@ -1,0 +1,25 @@
+{% extends "products/base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow border-0 p-4">
+                <h2 class="fw-bold text-center mb-4 text-uppercase">Join The Hive</h2>
+                <p class="text-center text-muted small">Create an account to start buying premium gear.</p>
+                <hr>
+                <form method="POST" action="{% url 'account_signup' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        {{ form.as_p }}
+                    </div>
+                    <button class="btn btn-primary btn-lg w-100 mt-3 fw-bold" type="submit">Create Account</button>
+                </form>
+                <div class="text-center mt-4">
+                    <p class="small text-muted">Already a member? <a href="{% url 'account_login' %}" class="text-dark fw-bold text-decoration-none">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

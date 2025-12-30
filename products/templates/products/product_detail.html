@@ -1,0 +1,73 @@
+{% extends "products/base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" class="img-fluid rounded shadow-sm" alt="{{ product.name }}">
+            {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center rounded" style="height: 400px;">
+                    <span class="text-muted">No Image Available</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-6">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-primary">Home</a></li>
+                    <li class="breadcrumb-item active">{{ product.name }}</li>
+                </ol>
+            </nav>
+            <h1 class="display-5 fw-bold text-uppercase">{{ product.name }}</h1>
+            
+            <p><span class="badge bg-secondary mb-2">{{ product.category }}</span></p>
+            
+            <h3 class="text-primary mb-4">${{ product.price }}</h3>
+            <p class="lead text-muted">{{ product.description }}</p>
+            <hr>
+            
+            <p class="small text-secondary text-uppercase fw-bold">Availability</p>
+            <p class="text-success fw-bold">In Stock</p>
+
+       {% if user.is_authenticated %}
+    <div class="d-grid gap-2 mt-3">
+        <a href="{% url 'cart:add_to_cart' product.id %}" class="btn btn-outline-dark btn-lg">Add to Cart</a>
+        <button class="btn btn-dark btn-lg">Buy It Now</button>
+    </div>
+{% else %}
+    <<div class="d-grid gap-2 mt-3">
+    <a href="{% url 'cart:add_to_cart' product.id %}" class="btn btn-outline-dark btn-lg">Add to Cart</a>
+    <a href="{% url 'cart:checkout' %}" class="btn btn-dark btn-lg">Buy It Now</a>
+</div>
+{% endif %}
+        </div>
+    </div>
+
+    <div class="mt-5 pt-5 border-top">
+        <h3 class="fw-bold mb-4 text-uppercase">Other Gear You Might Like</h3>
+        <div class="row">
+            {% for related in related_products %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <a href="{% url 'product_detail' related.pk %}">
+                            {% if related.image %}
+                                <img src="{{ related.image.url }}" class="card-img-top p-3" alt="{{ related.name }}" style="height: 200px; object-fit: contain;">
+                            {% else %}
+                                <div class="bg-light text-center py-5" style="height: 200px;">No Image</div>
+                            {% endif %}
+                        </a>
+                        <div class="card-body">
+                            <h6 class="fw-bold text-uppercase mb-1">
+                                <a href="{% url 'product_detail' related.pk %}" class="text-decoration-none text-dark">{{ related.name }}</a>
+                            </h6>
+                            <p class="text-primary fw-bold mb-0">${{ related.price }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

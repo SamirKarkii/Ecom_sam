@@ -1,0 +1,46 @@
+{% extends "products/index.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Your Shopping Cart</h2>
+    
+    {% if cart_items %}
+    <div class="card shadow">
+        <div class="card-body">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr>
+                        <td><strong>{{ item.product.name }}</strong></td>
+                        <td>{{ item.quantity }}</td>
+                        <td>${{ item.product.price }}</td>
+                        <td>${{ item.subtotal }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div class="text-end mt-4">
+                <h4>Total: <span class="text-primary">${{ total }}</span></h4>
+                <hr>
+                <a href="{% url 'product_list' %}" class="btn btn-outline-secondary me-2">Continue Shopping</a>
+                <button class="btn btn-success btn-lg">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <h3>Your cart is empty.</h3>
+        <a href="{% url 'product_list' %}" class="btn btn-primary mt-3">Go Shop Now</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
