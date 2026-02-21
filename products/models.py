@@ -1,5 +1,5 @@
 from django.db import models
-
+from django.conf import settings
 class Product(models.Model):
     # Choices for the category dropdown in Admin
     CATEGORY_CHOICES = [
@@ -7,6 +7,8 @@ class Product(models.Model):
         ('Mouse', 'Mouse'),
         ('Monitor', 'Monitor'),
         ('Accessory', 'Accessory'),
+     
+        
     ]
 
     name = models.CharField(max_length=200)

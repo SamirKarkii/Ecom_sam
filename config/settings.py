@@ -19,6 +19,7 @@ ALLOWED_HOSTS = []
 # Application definition
 INSTALLED_APPS = [
     # 1. Default Django Apps
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -118,3 +119,27 @@ ACCOUNT_LOGOUT_ON_GET = True
 # Where to go after login/logout
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
+
+JAZZMIN_SETTINGS = {
+    "site_title": "Tech Hive Admin",
+    "site_header": "Tech Hive HQ",
+    "site_brand": "TECH HIVE",
+    "welcome_sign": "Welcome back, Boss. Manage the Hive here.",
+    "copyright": "Tech Hive Ltd 2026",
+    "search_model": ["cart.Order"],
+    "show_sidebar": True,
+    "navigation_expanded": True,
+    "icons": {
+        "auth": "fas fa-users-cog",
+        "auth.user": "fas fa-user",
+        "cart.Order": "fas fa-shopping-cart",
+        "products.Product": "fas fa-microchip",
+    },
+    # This makes the "My Orders" and "Products" easier to find
+    "order_with_respect_to": ["cart", "products", "auth"], 
+}
+
+JAZZMIN_UI_TWEAKS = {
+    "theme": "darkly",  # Matches your black navbar perfectly!
+    "dark_mode_theme": "darkly",
+}

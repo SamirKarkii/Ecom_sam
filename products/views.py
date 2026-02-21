@@ -45,3 +45,18 @@ def product_list(request):
         'products': products,
         'categories': ['Keyboard', 'Mouse', 'Monitor'] # Pass category list to template
     })
+from django.shortcuts import render, get_object_or_404
+from .models import Product
+
+def product_detail(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    
+    # NEW LOGIC: Get 3 related products from the same category
+    # .exclude(id=pk) makes sure we don't show the product we are currently viewing
+    related_products = Product.objects.filter(category=product.category).exclude(id=pk)[:3]
+    
+    context = {
+        'product': product,
+        'related_products': related_products,
+    }
+    return render(request, 'products/product_detail.html', context)
