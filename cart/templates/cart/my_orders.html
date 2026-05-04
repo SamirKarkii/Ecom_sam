@@ -21,7 +21,7 @@
                 <tr>
                     <td>#{{ order.id }}</td>
                     <td>{{ order.created|date:"M d, Y" }}</td>
-                    <td>${{ order.total_price }}</td>
+                    <td>NRs{{ order.total_price }}</td>
                     <td>{{ order.get_payment_method_display }}</td>
                     <td>
                         {% if order.status == 'Pending' %}

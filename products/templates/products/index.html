@@ -9,11 +9,14 @@
 </div>
 
 <div class="container mt-4 text-center">
-    <div class="btn-group shadow-sm" role="group" aria-label="Category filtering">
+    <div class="btn-group shadow-sm flex-wrap" role="group" aria-label="Category filtering">
         <a href="/" class="btn btn-outline-dark {% if not request.GET.category %}active{% endif %}">All Gear</a>
-        <a href="/?category=Keyboard" class="btn btn-outline-dark {% if request.GET.category == 'Keyboard' %}active{% endif %}">Keyboards</a>
-        <a href="/?category=Mouse" class="btn btn-outline-dark {% if request.GET.category == 'Mouse' %}active{% endif %}">Mice</a>
-        <a href="/?category=Monitor" class="btn btn-outline-dark {% if request.GET.category == 'Monitor' %}active{% endif %}">Monitors</a>
+        
+        {% for cat in categories %}
+            <a href="/?category={{ cat }}" class="btn btn-outline-dark {% if request.GET.category == cat %}active{% endif %}">
+                {{ cat }}s
+            </a>
+        {% endfor %}
     </div>
 </div>
 
@@ -65,18 +68,18 @@
                         
                         <p class="card-text text-muted flex-grow-1">{{ product.description|truncatewords:15 }}</p>
                         <hr>
-                       <div class="d-flex justify-content-between align-items-center">
-    <span class="h5 mb-0 text-dark fw-bold">${{ product.price }}</span>
-    
- {% if user.is_authenticated %}
-    <div class="btn-group">
-        <a href="{% url 'cart:add_to_cart' product.id %}" class="btn btn-sm btn-outline-dark">Add to Cart</a>
-        <button class="btn btn-sm btn-dark">Buy Now</button>
-    </div>
-{% else %}
-  <a href="{% url 'account_login' %}?next={{ request.path }}" class="btn btn-sm btn-warning fw-bold">Login to Buy</a>
-{% endif %}
-</div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold">NRs. {{ product.price }}</h5>
+                            
+                            {% if user.is_authenticated %}
+                                <div class="btn-group">
+                                    <a href="{% url 'cart:add_to_cart' product.id %}" class="btn btn-sm btn-outline-dark">Add to Cart</a>
+                                    <button class="btn btn-sm btn-dark">Buy Now</button>
+                                </div>
+                            {% else %}
+                                <a href="{% url 'account_login' %}?next={{ request.path }}" class="btn btn-sm btn-warning fw-bold">Login to Buy</a>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
             </div>

@@ -17,6 +17,7 @@
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-primary">Home</a></li>
+                    <li class="breadcrumb-item"><a href="/?category={{ product.category }}" class="text-decoration-none text-primary">{{ product.category }}</a></li>
                     <li class="breadcrumb-item active">{{ product.name }}</li>
                 </ol>
             </nav>
@@ -24,29 +25,26 @@
             
             <p><span class="badge bg-secondary mb-2">{{ product.category }}</span></p>
             
-            <h3 class="text-primary mb-4">${{ product.price }}</h3>
+            <h3 class="text-primary fw-bold">NRs. {{ product.price }}</h3>
             <p class="lead text-muted">{{ product.description }}</p>
             <hr>
             
             <p class="small text-secondary text-uppercase fw-bold">Availability</p>
             <p class="text-success fw-bold">In Stock</p>
 
-       {% if user.is_authenticated %}
-    <div class="d-grid gap-2 mt-3">
-        <a href="{% url 'cart:add_to_cart' product.id %}" class="btn btn-outline-dark btn-lg">Add to Cart</a>
-        <button class="btn btn-dark btn-lg">Buy It Now</button>
-    </div>
-{% else %}
-    <<div class="d-grid gap-2 mt-3">
-    <a href="{% url 'cart:add_to_cart' product.id %}" class="btn btn-outline-dark btn-lg">Add to Cart</a>
-    <a href="{% url 'cart:checkout' %}" class="btn btn-dark btn-lg">Buy It Now</a>
-</div>
-{% endif %}
+            <div class="d-grid gap-2 mt-3">
+                <a href="{% url 'cart:add_to_cart' product.id %}" class="btn btn-outline-dark btn-lg">Add to Cart</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'cart:checkout' %}" class="btn btn-dark btn-lg">Buy It Now</a>
+                {% else %}
+                    <a href="{% url 'account_login' %}" class="btn btn-dark btn-lg">Login to Buy</a>
+                {% endif %}
+            </div>
         </div>
     </div>
 
     <div class="mt-5 pt-5 border-top">
-        <h3 class="fw-bold mb-4 text-uppercase">Other Gear You Might Like</h3>
+        <h3 class="fw-bold mb-4 text-uppercase">More {{ product.category }} Gear</h3>
         <div class="row">
             {% for related in related_products %}
                 <div class="col-md-4 mb-4">
@@ -62,9 +60,13 @@
                             <h6 class="fw-bold text-uppercase mb-1">
                                 <a href="{% url 'product_detail' related.pk %}" class="text-decoration-none text-dark">{{ related.name }}</a>
                             </h6>
-                            <p class="text-primary fw-bold mb-0">${{ related.price }}</p>
+                            <p class="text-primary fw-bold mb-0">NRs. {{ related.price }}</p>
                         </div>
                     </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <p class="text-muted">Looking for more? Check back soon as we expand the Hive's {{ product.category }} inventory.</p>
                 </div>
             {% endfor %}
         </div>

@@ -1,14 +1,15 @@
-# cart/views.py
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Order, OrderItem
 from products.models import Product
 from .forms import OrderCreateForm
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages  # Added for limit warnings
 
 # --- Cart Management Functions ---
 def add_to_cart(request, product_id):
     product = get_object_or_404(Product, id=product_id)
     cart = request.session.get('cart', {})
+    MAX_QTY = 10 # Teacher's requested limit
     
     if str(product_id) not in cart:
         cart[str(product_id)] = {
@@ -17,7 +18,11 @@ def add_to_cart(request, product_id):
             'quantity': 1,
         }
     else:
-        cart[str(product_id)]['quantity'] += 1
+        # Check against limit before increasing
+        if cart[str(product_id)]['quantity'] < MAX_QTY:
+            cart[str(product_id)]['quantity'] += 1
+        else:
+            messages.warning(request, f"Maximum limit of {MAX_QTY} reached for {product.name}!")
         
     request.session['cart'] = cart
     return redirect('cart:view_cart')
@@ -25,10 +30,15 @@ def add_to_cart(request, product_id):
 def update_cart(request, product_id):
     cart = request.session.get('cart', {})
     action = request.GET.get('action')
+    MAX_QTY = 5
     
     if str(product_id) in cart:
         if action == 'increase':
-            cart[str(product_id)]['quantity'] += 1
+            # Limit check for the '+' button inside the cart
+            if cart[str(product_id)]['quantity'] < MAX_QTY:
+                cart[str(product_id)]['quantity'] += 1
+            else:
+                messages.warning(request, f"You can only order a maximum of {MAX_QTY} units.")
         elif action == 'decrease':
             cart[str(product_id)]['quantity'] -= 1
             if cart[str(product_id)]['quantity'] <= 0:
@@ -63,7 +73,7 @@ def checkout(request):
             # Capture the manual name from the input field
             order.full_name = request.POST.get('full_name', request.user.username)
             order.total_price = total
-            order.status = 'Pending' # Explicitly set to Pending
+            order.status = 'Pending' 
             order.save()
             
             # 2. Create Order Items from cart
@@ -85,10 +95,8 @@ def checkout(request):
             else:
                 return redirect('cart:order_confirmed', order_id=order.id)
     else:
-        # GET request: provide an empty form
         form = OrderCreateForm()
     
-    # CRITICAL: This return must be here for GET requests and invalid POSTS
     return render(request, 'cart/checkout.html', {
         'cart': cart, 
         'total': total, 
@@ -98,27 +106,20 @@ def checkout(request):
 @login_required
 def payment_simulation(request, order_id):
     order = get_object_or_404(Order, id=order_id)
+    
+    if request.method == 'POST':
+        # Simulated success redirect
+        return redirect('cart:order_confirmed', order_id=order.id)
+        
     return render(request, 'cart/payment_simulation.html', {'order': order})
 
 @login_required
 def order_confirmed(request, order_id):
     order = get_object_or_404(Order, id=order_id)
     return render(request, 'cart/order_confirmed.html', {'order': order})
-# cart/views.py
 
-# cart/views.py
-
-@login_required
-def payment_simulation(request, order_id):
-    order = get_object_or_404(Order, id=order_id)
-    
-    if request.method == 'POST':
-        # This is where you'd normally integrate a real API. 
-        # For our demo, we just assume success and redirect.
-        return redirect('cart:order_confirmed', order_id=order.id)
-        
-    return render(request, 'cart/payment_simulation.html', {'order': order})
 @login_required
 def my_orders(request):
+    # Shows the purchase history
     orders = Order.objects.filter(user=request.user).order_by('-created')
     return render(request, 'cart/my_orders.html', {'orders': orders})

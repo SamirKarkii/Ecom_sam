@@ -57,7 +57,6 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        # FINAL FIX: This tells Django to look in the root templates folder
         "DIRS": [BASE_DIR / 'templates'], 
         "APP_DIRS": True,
         "OPTIONS": {
@@ -110,16 +109,24 @@ AUTHENTICATION_BACKENDS = [
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
 
-# Allauth Settings
+# --- ALLAUTH SETTINGS (MODERN FORMAT) ---
 ACCOUNT_LOGIN_METHODS = {'username', 'email'}
-ACCOUNT_EMAIL_REQUIRED = True
-ACCOUNT_SIGNUP_FIELDS = ['email', 'username', 'password1', 'password2']
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*', 'password2*']
+ACCOUNT_EMAIL_VERIFICATION = 'none'
 ACCOUNT_LOGOUT_ON_GET = True
+ACCOUNT_SESSION_REMEMBER = True
+
+# Connects your CustomUser logic to the signup form
+ACCOUNT_FORMS = {'signup': 'users.forms.CustomSignupForm'}
+
+# Console email backend for testing signups
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 # Where to go after login/logout
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 
+# --- DASHBOARD SETTINGS ---
 JAZZMIN_SETTINGS = {
     "site_title": "Tech Hive Admin",
     "site_header": "Tech Hive HQ",
@@ -135,11 +142,13 @@ JAZZMIN_SETTINGS = {
         "cart.Order": "fas fa-shopping-cart",
         "products.Product": "fas fa-microchip",
     },
-    # This makes the "My Orders" and "Products" easier to find
     "order_with_respect_to": ["cart", "products", "auth"], 
 }
 
 JAZZMIN_UI_TWEAKS = {
-    "theme": "darkly",  # Matches your black navbar perfectly!
+    "theme": "darkly",
     "dark_mode_theme": "darkly",
 }
+
+# FINAL FIX: Resolves primary key warnings (W042)
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
